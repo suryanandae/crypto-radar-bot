@@ -242,6 +242,7 @@ if __name__ == "__main__":
 
 
 
+
 # === LAPORAN RINGKASAN TOP 3 OTOMATIS KE TELEGRAM ===
 try:
     import pandas as _pd
@@ -249,22 +250,16 @@ try:
     if not _df.empty:
         num_cols = _df.select_dtypes(include=["number"]).columns.tolist()
         score_col = [c for c in num_cols if "skor" in c.lower() or "score" in c.lower()]
-        score_col = score_col[0] if score_col else (num_cols[-1] if num_cols else _df.columns[2])
+        score_col = score_col[0] if score_col else (num_cols[-1] if num_cols else _df.columns[3])
         
         top3 = _df.sort_values(by=score_col, ascending=False).head(3)
-        pesan = "📊 RADAR HARIAN - TOP 3 SKOR TERTINGGI\n\n"
+        pesan = "📊 *RADAR HARIAN — TOP 3 SKOR TERTINGGI*\n\n"
         for i, (_, r) in enumerate(top3.iterrows(), 1):
-            pesan += f"{i}. {r.iloc[0]} | Skor: {r[score_col]} | Harga: {r.iloc[1]}\n"
-        pesan += "\n✅ Bot Radar 24/7 Aktif"
-        
-        # Kirim langsung via requests tanpa parse_mode agar tidak gagal karakter khusus
-        if TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID:
-            import requests as _req
-            _req.post(
-                f"https://telegram.org{TELEGRAM_BOT_TOKEN}/sendMessage",
-                json={"chat_id": TELEGRAM_CHAT_ID, "text": pesan},
-                timeout=15
-            )
-        print("Ringkasan Top 3 terkirim ke Telegram!")
+            aset = r.iloc[1] if len(r) > 1 else r.iloc[0]
+            harga = r.iloc[2] if len(r) > 2 else "-"
+            pesan += f"{i}. *{aset}* | Skor: *{r[score_col]}* | Harga: `{harga}`\n"
+        pesan += "\n✅ _Bot Radar 24/7 Aktif (XAU + 15 Crypto)_"
+        send_telegram(pesan)
+        print("Ringkasan Top 3 rapi terkirim ke Telegram!")
 except Exception as _e:
     print(f"Gagal kirim ringkasan Top 3: {_e}")
