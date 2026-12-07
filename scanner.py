@@ -20,8 +20,8 @@ WATCHLIST = [
     "DOT/USDT", "APT/USDT", "ARB/USDT", "OP/USDT", "INJ/USDT", "HYPE/USDT"
 ]
 
-binance = ccxt.binance({'enableRateLimit': True})
-futures = ccxt.binanceusdm({'enableRateLimit': True})
+binance = ccxt.gate({'enableRateLimit': True})
+futures = ccxt.gate({'enableRateLimit': True, 'options': {'defaultType': 'swap'}})
 
 def send_telegram(message: str):
     if "GANTI_DENGAN" in TELEGRAM_BOT_TOKEN:
@@ -240,21 +240,22 @@ if __name__ == "__main__":
 
 
 
+
 # === LAPORAN RINGKASAN TOP 3 OTOMATIS KE TELEGRAM ===
 try:
     import pandas as _pd
     _df = _pd.read_csv("ringkasan_pasar.csv")
     if not _df.empty:
-        # Urutkan berdasarkan kolom skor tertinggi (cari kolom bernama score/skor)
-        score_col = [c for c in _df.columns if "skor" in c.lower() or "score" in c.lower()][0]
-        sym_col = [c for c in _df.columns if "simbol" in c.lower() or "symbol" in c.lower() or "aset" in c.lower()][0]
-        price_col = [c for c in _df.columns if "harga" in c.lower() or "price" in c.lower() or "close" in c.lower()][0]
+        # Cari kolom numerik untuk skor (biasanya kolom ke-3 atau bertipe angka)
+        num_cols = _df.select_dtypes(include=["number"]).columns.tolist()
+        score_col = [c for c in num_cols if "skor" in c.lower() or "score" in c.lower()]
+        score_col = score_col[0] if score_col else (num_cols[-1] if num_cols else _df.columns[2])
         
         top3 = _df.sort_values(by=score_col, ascending=False).head(3)
         pesan = "📊 *RADAR HARIAN — TOP 3 SKOR TERTINGGI*\n\n"
         for i, (_, r) in enumerate(top3.iterrows(), 1):
-            pesan += f"{i}. *{r[sym_col]}* | Skor: *{r[score_col]}* | Harga: `{r[price_col]}`\n"
-        pesan += "\n✅ _Bot Radar 24/7 Aktif_"
+            pesan += f"{i}. *{r.iloc[0]}* | Skor: *{r[score_col]}* | Harga: `{r.iloc[1]}`\n"
+        pesan += "\n✅ _Bot Radar 24/7 Aktif (XAU + 15 Crypto)_"
         send_telegram(pesan)
         print("Ringkasan Top 3 terkirim ke Telegram!")
 except Exception as _e:
