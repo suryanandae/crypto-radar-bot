@@ -20,8 +20,8 @@ WATCHLIST = [
     "DOT/USDT", "APT/USDT", "ARB/USDT", "OP/USDT", "INJ/USDT", "HYPE/USDT"
 ]
 
-binance = ccxt.gate({'enableRateLimit': True})
-futures = ccxt.gate({'enableRateLimit': True, 'options': {'defaultType': 'swap'}})
+binance = ccxt.kucoin({'enableRateLimit': True})
+futures = ccxt.kucoin({'enableRateLimit': True, 'options': {'defaultType': 'swap'}})
 
 def send_telegram(message: str):
     if "GANTI_DENGAN" in TELEGRAM_BOT_TOKEN:
@@ -241,22 +241,30 @@ if __name__ == "__main__":
 
 
 
+
 # === LAPORAN RINGKASAN TOP 3 OTOMATIS KE TELEGRAM ===
 try:
     import pandas as _pd
     _df = _pd.read_csv("ringkasan_pasar.csv")
     if not _df.empty:
-        # Cari kolom numerik untuk skor (biasanya kolom ke-3 atau bertipe angka)
         num_cols = _df.select_dtypes(include=["number"]).columns.tolist()
         score_col = [c for c in num_cols if "skor" in c.lower() or "score" in c.lower()]
         score_col = score_col[0] if score_col else (num_cols[-1] if num_cols else _df.columns[2])
         
         top3 = _df.sort_values(by=score_col, ascending=False).head(3)
-        pesan = "📊 *RADAR HARIAN — TOP 3 SKOR TERTINGGI*\n\n"
+        pesan = "📊 RADAR HARIAN - TOP 3 SKOR TERTINGGI\n\n"
         for i, (_, r) in enumerate(top3.iterrows(), 1):
-            pesan += f"{i}. *{r.iloc[0]}* | Skor: *{r[score_col]}* | Harga: `{r.iloc[1]}`\n"
-        pesan += "\n✅ _Bot Radar 24/7 Aktif (XAU + 15 Crypto)_"
-        send_telegram(pesan)
+            pesan += f"{i}. {r.iloc[0]} | Skor: {r[score_col]} | Harga: {r.iloc[1]}\n"
+        pesan += "\n✅ Bot Radar 24/7 Aktif"
+        
+        # Kirim langsung via requests tanpa parse_mode agar tidak gagal karakter khusus
+        if TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID:
+            import requests as _req
+            _req.post(
+                f"https://telegram.org{TELEGRAM_BOT_TOKEN}/sendMessage",
+                json={"chat_id": TELEGRAM_CHAT_ID, "text": pesan},
+                timeout=15
+            )
         print("Ringkasan Top 3 terkirim ke Telegram!")
 except Exception as _e:
     print(f"Gagal kirim ringkasan Top 3: {_e}")
