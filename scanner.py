@@ -119,24 +119,15 @@ def scan_xauusd():
         alert = None
         if not is_closed and score >= 70:
             ikon = "🟢" if arah == "BUY" else "🔴"
+            jarak_sl = abs(close_now - sl_saran)
+            tp1 = close_now - (1.5 * jarak_sl) if arah == "SELL" else close_now + (1.5 * jarak_sl)
+            tp2 = close_now - (2.5 * jarak_sl) if arah == "SELL" else close_now + (2.5 * jarak_sl)
             alert = (
                 f"{ikon} *XAUUSD / EMAS [{arah}]* (Skor: {score}/100)\n"
                 f"• Harga: `${close_now:,.2f}`\n"
                 f"• Saran SL (1.5x ATR): `${sl_saran:,.2f}`\n"
-                _jarak_sl = abs(float(harga) - float(sl)) if "harga" in locals() and "sl" in locals() else 0
-                if _jarak_sl > 0:
-                    _is_sell = "SELL" in str(arah) if "arah" in locals() else (float(sl) > float(harga))
-                    _tp1 = float(harga) - (1.5 * _jarak_sl) if _is_sell else float(harga) + (1.5 * _jarak_sl)
-                    _tp2 = float(harga) - (2.5 * _jarak_sl) if _is_sell else float(harga) + (2.5 * _jarak_sl)
-                    _fmt = "{:,.2f}" if float(harga) >= 10 else "{:,.4f}"
-                    pesan_sinyal += f"• Target TP1 (1:1.5): `${_fmt.format(_tp1)}`\n• Target TP2 (1:2.5): `${_fmt.format(_tp2)}`\n"
-                _jarak_sl = abs(float(harga) - float(sl)) if "harga" in locals() and "sl" in locals() else 0
-                if _jarak_sl > 0:
-                    _is_sell = "SELL" in str(arah) if "arah" in locals() else (float(sl) > float(harga))
-                    _tp1 = float(harga) - (1.5 * _jarak_sl) if _is_sell else float(harga) + (1.5 * _jarak_sl)
-                    _tp2 = float(harga) - (2.5 * _jarak_sl) if _is_sell else float(harga) + (2.5 * _jarak_sl)
-                    _fmt = "{:,.2f}" if float(harga) >= 10 else "{:,.4f}"
-                    pesan_sinyal += f"• Target TP1 (1:1.5): `${_fmt.format(_tp1)}`\n• Target TP2 (1:2.5): `${_fmt.format(_tp2)}`\n"
+                f"• Target TP1 (1:1.5): `${tp1:,.2f}`\n"
+                f"• Target TP2 (1:2.5): `${tp2:,.2f}`\n"
                 f"• Alasan: {', '.join(reasons)}\n"
             )
         return row, alert
