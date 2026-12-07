@@ -238,3 +238,24 @@ if __name__ == "__main__":
 
 
 
+
+
+# === LAPORAN RINGKASAN TOP 3 OTOMATIS KE TELEGRAM ===
+try:
+    import pandas as _pd
+    _df = _pd.read_csv("ringkasan_pasar.csv")
+    if not _df.empty:
+        # Urutkan berdasarkan kolom skor tertinggi (cari kolom bernama score/skor)
+        score_col = [c for c in _df.columns if "skor" in c.lower() or "score" in c.lower()][0]
+        sym_col = [c for c in _df.columns if "simbol" in c.lower() or "symbol" in c.lower() or "aset" in c.lower()][0]
+        price_col = [c for c in _df.columns if "harga" in c.lower() or "price" in c.lower() or "close" in c.lower()][0]
+        
+        top3 = _df.sort_values(by=score_col, ascending=False).head(3)
+        pesan = "📊 *RADAR HARIAN — TOP 3 SKOR TERTINGGI*\n\n"
+        for i, (_, r) in enumerate(top3.iterrows(), 1):
+            pesan += f"{i}. *{r[sym_col]}* | Skor: *{r[score_col]}* | Harga: `{r[price_col]}`\n"
+        pesan += "\n✅ _Bot Radar 24/7 Aktif_"
+        send_telegram(pesan)
+        print("Ringkasan Top 3 terkirim ke Telegram!")
+except Exception as _e:
+    print(f"Gagal kirim ringkasan Top 3: {_e}")
